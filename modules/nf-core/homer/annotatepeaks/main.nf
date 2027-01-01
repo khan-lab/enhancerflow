@@ -22,11 +22,17 @@ process HOMER_ANNOTATEPEAKS {
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def VERSION = '4.11'
     def genome_ref = fasta ? "${fasta}" : "none"
     def gtf_arg = gtf ? "-gtf ${gtf}" : ''
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
+    // HOMER prints no version on the command line: read it from the config.txt of the installation
+    // (as HOMER_FINDMOTIFSGENOME does), not from a fixed string that can differ from the container
     """
+    homer_version=\$(awk '\$1 == "homer" { sub(/^v/, "", \$2); print \$2 }' \$(dirname \$(readlink -f \$(which annotatePeaks.pl)))/../config.txt)
+    if [ -z "\${homer_version}" ]; then
+        echo "ERROR: no HOMER version found in the config.txt of the HOMER installation" >&2
+        exit 1
+    fi
+
     annotatePeaks.pl \\
         ${peak} \\
         ${genome_ref} \\
@@ -37,20 +43,18 @@ process HOMER_ANNOTATEPEAKS {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        homer: ${VERSION}
+        homer: \${homer_version}
     END_VERSIONS
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def VERSION = '4.11'
-    // WARN: Version information not provided by tool on CLI. Please update this string when bumping container versions.
     """
     touch ${prefix}.annotatePeaks.txt
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        homer: ${VERSION}
+        homer: 4.11.1
     END_VERSIONS
     """
 }

@@ -1,10 +1,8 @@
 # enhancerflow
 
-[](https://github.com/nf-core/enhancerflow#enhancerflow)
-
 > An nf-core-based Nextflow pipeline for identifying and characterising enhancers and super-enhancers from aligned sequencing data.
 
-[![Nextflow](https://img.shields.io/badge/Nextflow-%E2%89%A525.04.0-0DC09D?logo=nextflow&logoColor=white)](https://www.nextflow.io/) [![Docker](https://img.shields.io/badge/Docker-supported-2496ED?logo=docker&logoColor=white)](https://www.docker.com/) [![Conda](https://img.shields.io/badge/Conda-supported-44A833?logo=anaconda&logoColor=white)](https://conda.io/) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Nextflow](https://img.shields.io/badge/version-%E2%89%A525.10.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/) [![nf-core template version](https://img.shields.io/badge/nf--core_template-3.5.1-green?style=flat&logo=nfcore&logoColor=white&color=%2324B064&link=https%3A%2F%2Fnf-co.re)](https://github.com/nf-core/tools/releases/tag/3.5.1) [![Docker](https://img.shields.io/badge/Docker-supported-2496ED?logo=docker&logoColor=white)](https://www.docker.com/) [![Conda](https://img.shields.io/badge/Conda-supported-44A833?logo=anaconda&logoColor=white)](https://conda.io/) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The pipeline takes sample-level BAM files and peak calls as input. It calls super-enhancers with ROSE2 and can run downstream visualisation, motif analysis, cis-regulatory circuitry analysis, functional annotation, and comparisons between experimental conditions or time points. A MultiQC report and software-version summary are produced for each run.
 
@@ -15,7 +13,7 @@ The main analysis includes:
 - Super-enhancer and typical-enhancer identification from peak files using ROSE2
 - Signal visualisation with deepTools
 - Motif discovery and enrichment analysis with HOMER, FIMO, and SEA
-- Cis-regulatory circuitry analysis with Coltron
+- Core regulatory circuitry analysis with CRC
 - Functional annotation with rGREAT
 - Optional cross-condition comparison of enhancer sets and signal tracks
 - MultiQC reporting and software-version collection
@@ -24,7 +22,7 @@ Individual analysis steps can be disabled with the corresponding `--skip_*` para
 
 ## Requirements
 
-- Nextflow 25.04.0 or later
+- Nextflow 25.10.0 or later
 - Docker, Singularity, Apptainer, Conda, or another supported execution environment
 - Reference genome files, either through a configured iGenomes genome or explicit paths
 
@@ -32,7 +30,10 @@ Containerised execution is recommended for reproducibility.
 
 ## Input samplesheet
 
-The input samplesheet is a comma-separated file. The required columns are `sample`, `peaks`, and `bam`. `control_bam` is optional. `condition` and `timepoint` can be supplied to enable grouped comparisons.
+The input samplesheet is a comma-separated file. The required columns are `sample`, `peaks`, and `bam`. `control_bam` is optional. `condition` groups the samples for the comparison between conditions; `timepoint` is read only by the contrastsheet, which is not supported in this version.
+Each `sample` must be unique.
+Samples without a `condition` are left out of the cross-condition comparison.
+`sample`, `condition` and `timepoint` must be text without spaces: a value made only of digits (e.g. `1`) is read as a number and rejected.
 
 ```csv
 sample,condition,timepoint,bam,peaks,control_bam
@@ -44,7 +45,11 @@ Peak files must be in narrowPeak or BED format. BAM files must be coordinate-sor
 
 ## Contrastsheet
 
-An optional contrastsheet defines comparisons for differential analysis. It must contain `contrast`, `case`, and `control` columns. Groups are defined by `condition`, or by `condition:timepoint` when time-point information is available.
+> [!WARNING]
+> The contrastsheet is not supported in this version: a run with `--contrastsheet` stops at start-up, before any
+> step runs. Run without it; the comparison between conditions does not need it.
+
+The contrastsheet was meant to define contrasts for a differential analysis, which this version does not have: even with its parsing fixed, it would only write a design summary. Its intended format, not usable now, has `contrast`, `case`, and `control` columns, with groups defined by `condition`, or by `condition:timepoint` when time-point information is available:
 
 ```csv
 contrast,case,control
@@ -74,7 +79,7 @@ nextflow run nf-core/enhancerflow \
     --gtf /path/to/genes.gtf
 ```
 
-Add an optional contrastsheet with `--contrastsheet contrastsheet.csv`. Use `-resume` to continue a previously interrupted run.
+Use `-resume` to continue a previously interrupted run.
 
 For a quick installation check, run the included test profile:
 
@@ -86,11 +91,15 @@ nextflow run nf-core/enhancerflow -profile test,docker
 
 Results are written to the directory specified by `--outdir`. Depending on the enabled analyses, output includes:
 
+- QC: alignment statistics, fraction of reads in peaks (FRiP) and a read-enrichment fingerprint (`qc/`)
 - ROSE2 enhancer and super-enhancer calls and constituent regions
 - deepTools signal tracks, matrices, and plots
 - Motif, CRC, and functional annotation results
 - Cross-condition comparison tables and visualisations
-- MultiQC report and pipeline metadata under `pipeline_info/`
+- A MultiQC report (`multiqc/`): one General Statistics row per sample with QC and key results
+  (pass/warn/fail), then one view across all samples per analysis, each naming the folder with
+  the per-sample files
+- Pipeline metadata under `pipeline_info/`
 
 ## Documentation
 

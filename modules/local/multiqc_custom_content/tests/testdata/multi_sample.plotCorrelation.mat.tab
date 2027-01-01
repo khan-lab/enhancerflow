@@ -1,0 +1,4 @@
+#plotCorrelation --outFileCorMatrix
+	'HCT116_H3K27ac'	'HepG2_MED1'
+'HCT116_H3K27ac'	1.0000	-0.2637
+'HepG2_MED1'	-0.2637	1.0000

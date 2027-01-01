@@ -1,0 +1,80 @@
+{
+    "unique names - file unchanged": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "unique_names.narrowPeak:md5,2be5da2798db4fcdb05c828687b92f50"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-24T05:41:26.203085",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
+    "gzipped - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "missing_names.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    
+                ],
+                "2": [
+                    "versions.yml:md5,308ab636ec9b08d9ad210a49f2d7e53c"
+                ],
+                "peaks": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "missing_names.bed:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,308ab636ec9b08d9ad210a49f2d7e53c"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T05:41:47.893011",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
+    "gzipped, names missing - renamed peak_<n>": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "missing_names.bed:md5,6a3c23993d3b2262f677b682b2184462"
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "test"
+                    },
+                    "test.peak_names.tsv:md5,034c6ebfcfdba88aa625d66cad9bb3fa"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-24T05:41:44.560578",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    }
+}

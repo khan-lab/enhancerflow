@@ -16,18 +16,14 @@ input:
       type: string
       description: Genome assembly name (e.g., hg38, mm10)
 output:
-  - go_bp_results:
+  - go_results:
       type: file
-      description: GO Biological Process enrichment results
-      pattern: "*_GO_BP_enrichment.tsv"
-  - go_mf_results:
+      description: rGREAT enrichment results
+      pattern: "*_great_enrichment.tsv"
+  - go_volcano:
       type: file
-      description: GO Molecular Function enrichment results
-      pattern: "*_GO_MF_enrichment.tsv"
-  - go_cc_results:
-      type: file
-      description: GO Cellular Component enrichment results
-      pattern: "*_GO_CC_enrichment.tsv"
+      description: rGREAT volcano plot (optional)
+      pattern: "*_great_volcano.pdf"
   - versions:
       type: file
       description: File containing software versions

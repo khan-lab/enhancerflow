@@ -1,0 +1,91 @@
+name: nf-test of patched nf-core modules
+# nf-test.config ignores modules/nf-core/**/tests/* (nf-core template), so the tests of the nf-core modules that this
+# pipeline patches (a "patch" in modules.json) never run there. This job runs them with a copy of nf-test.config
+# without its ignore line, and fails if a patched module has no test, or if not every one of its tests ran and passed.
+on:
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/meta.yml"
+      - "**/*.md"
+      - "**/*.png"
+      - "**/*.svg"
+  workflow_dispatch:
+
+# Cancel if a newer run is started
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  NFT_VER: "0.9.3"
+  NXF_ANSI_LOG: false
+  NXF_VER: "25.10.0"
+
+jobs:
+  patched-modules:
+    name: Tests of patched nf-core modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5
+
+      - name: Setup Nextflow
+        uses: nf-core/setup-nextflow@v2
+        with:
+          version: "${{ env.NXF_VER }}"
+
+      - name: Install nf-test
+        uses: nf-core/setup-nf-test@v1
+        with:
+          version: "${{ env.NFT_VER }}"
+
+      - name: Run the tests of the patched modules
+        shell: bash
+        env:
+          NFT_PROFILE: docker
+        run: |
+          set -euo pipefail
+          # a missing or unreadable modules.json, a "patch" entry that is not a file in its component's folder (also
+          # null or empty), or a .diff file in a component folder that modules.json does not list, fails the job; a
+          # valid modules.json without patched components passes
+          if ! components=$(python3 -c '
+          import json, os, sys
+          repos = json.load(open("modules.json"))["repos"]
+          listed = set()
+          for kind in ("modules", "subworkflows"):
+              for repo in repos.values():
+                  for org, items in repo.get(kind, {}).items():
+                      for name, info in items.items():
+                          if "patch" not in info:
+                              continue
+                          folder, patch = f"{kind}/{org}/{name}", info["patch"]
+                          if not isinstance(patch, str) or os.path.dirname(patch) != folder or not os.path.isfile(patch):
+                              sys.exit(f"{folder}: the patch {patch!r} is not a file in {folder}")
+                          listed.add(patch)
+                          print(folder)
+          on_disk = {os.path.join(d, f) for kind in ("modules", "subworkflows") for d, _, files in os.walk(kind)
+                     if not d.startswith(f"{kind}/local") for f in files if f.endswith(".diff")}
+          if on_disk - listed:
+              sys.exit("patch files that modules.json does not list: " + ", ".join(sorted(on_disk - listed)))
+          '); then
+              echo "::error::cannot list the patched components from modules.json"
+              exit 1
+          fi
+          if [ -z "$components" ]; then echo "No patched nf-core module or subworkflow"; exit 0; fi
+          tests=()
+          expected=0
+          for c in $components; do
+              [ -f "$c/tests/main.nf.test" ] || { echo "::error::$c is patched but has no tests/main.nf.test"; exit 1; }
+              tests+=("$c/tests/main.nf.test")
+              expected=$((expected + $(grep -c '^ *test(' "$c/tests/main.nf.test")))
+          done
+          echo "Patched:" $components "- tests expected: $expected"
+          grep -v '^ *ignore ' nf-test.config > nf-test.patched.config
+          nf-test test "${tests[@]}" --config nf-test.patched.config --profile "+${NFT_PROFILE}" --ci | tee nf-test.log
+          # nf-test exits 0 when it finds no test: count the tests it reports
+          summary=$(sed $'s/\033\\[[0-9;]*m//g' nf-test.log | grep -E '^(SUCCESS|FAILURE): Executed [0-9]+ tests' | tail -1 || true)
+          ran=$(echo "$summary" | sed -nE 's/^SUCCESS: Executed ([0-9]+) tests.*/\1/p')
+          if [ "$ran" != "$expected" ]; then
+              echo "::error::$expected tests expected to run and pass; nf-test reports: ${summary:-no test ran}"
+              exit 1
+          fi

@@ -1,4 +1,37 @@
 {
+    "sarscov2 - bigwig - bed": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "all_bigwig.bigwigSummary.npz:md5,310a3f0458463119a3d17261e2810cf9"
+                    ]
+                ],
+                "1": [
+                    "versions.yml:md5,09e49452477fbd0b76a68692b16796a7"
+                ],
+                "matrix": [
+                    [
+                        {
+                            "id": "test"
+                        },
+                        "all_bigwig.bigwigSummary.npz:md5,310a3f0458463119a3d17261e2810cf9"
+                    ]
+                ],
+                "versions": [
+                    "versions.yml:md5,09e49452477fbd0b76a68692b16796a7"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-24T01:49:06.480787006",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.0"
+        }
+    },
     "sarscov2 - bigwig - stub": {
         "content": [
             {

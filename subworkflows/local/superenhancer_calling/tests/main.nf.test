@@ -1,0 +1,55 @@
+nextflow_workflow {
+
+    name "Test Subworkflow SUPERENHANCER_CALLING"
+    script "../main.nf"
+    workflow "SUPERENHANCER_CALLING"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "superenhancer_calling"
+
+    // A sample whose ID ends in _control, next to a sample whose control BAM is indexed under that ID:
+    // each ROSE2 task must still get its own sample's BAM and control BAM, each with its own index
+    test("sample ID ending in _control - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def bam   = file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bam/test.paired_end.sorted.bam', checkIfExists: true)
+                def peaks = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/bed/test.bed', checkIfExists: true)
+
+                input[0] = channel.of(
+                    [ [ id:'A' ],         peaks, bam.copyTo('A.bam'),         bam.copyTo('A_input.bam') ],
+                    [ [ id:'A_control' ], peaks, bam.copyTo('A_control.bam'), bam.copyTo('A_control_input.bam') ]
+                )
+                input[1] = 'hg38'
+                """
+            }
+        }
+
+        then {
+            // BAM and index files staged into each ROSE2 task: the work folder of its output table
+            def staged = workflow.out.all_enhancers.collectEntries { meta, table ->
+                [ (meta.id): new File(table).parentFile.parentFile.listFiles()*.name.findAll { it ==~ /.+\.(bam|bai)/ }.sort() ]
+            }
+            assertAll(
+                { assert workflow.success },
+                { assert staged == [
+                    A        : [ 'A.bam', 'A.bam.bai', 'A_input.bam', 'A_input.bam.bai' ],
+                    A_control: [ 'A_control.bam', 'A_control.bam.bai', 'A_control_input.bam', 'A_control_input.bam.bai' ]
+                ] },
+                { assert workflow.out.bam_bai.collect { id, is_control, bai -> "${id} ${is_control} ${new File(bai).name}".toString() }.sort() == [
+                    'A false A.bam.bai',
+                    'A true A_input.bam.bai',
+                    'A_control false A_control.bam.bai',
+                    'A_control true A_control_input.bam.bai'
+                ] }
+            )
+        }
+    }
+}

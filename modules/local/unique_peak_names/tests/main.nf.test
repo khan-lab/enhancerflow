@@ -1,0 +1,78 @@
+nextflow_process {
+
+    name "Test Process UNIQUE_PEAK_NAMES"
+    script "../main.nf"
+    process "UNIQUE_PEAK_NAMES"
+    tag "modules"
+    tag "modules_local"
+    tag "unique_peak_names"
+
+    test("unique names - file unchanged") {
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file("${moduleDir}/tests/testdata/unique_names.narrowPeak", checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.peaks[0][1]).name == 'unique_names.narrowPeak' },
+                { assert path(process.out.peaks[0][1]).text == file("${moduleDir}/tests/testdata/unique_names.narrowPeak").text },
+                { assert process.out.mapping.size() == 0 },
+                { assert snapshot(process.out.peaks).match() }
+            )
+        }
+    }
+
+    test("gzipped, names missing - renamed peak_<n>") {
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file("${moduleDir}/tests/testdata/missing_names.bed.gz", checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.peaks[0][1]).name == 'missing_names.bed' },
+                { assert path(process.out.peaks[0][1]).text == file("${moduleDir}/tests/testdata/missing_names.renamed.bed").text },
+                { assert file(process.out.mapping[0][1]).name == 'test.peak_names.tsv' },
+                { assert path(process.out.mapping[0][1]).text == file("${moduleDir}/tests/testdata/missing_names.peak_names.tsv").text },
+                { assert snapshot(process.out.peaks, process.out.mapping).match() }
+            )
+        }
+    }
+
+    test("gzipped - stub") {
+        options "-stub"
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            process {
+                """
+                input[0] = [ [ id:'test' ], file("${moduleDir}/tests/testdata/missing_names.bed.gz", checkIfExists: true) ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert file(process.out.peaks[0][1]).name == 'missing_names.bed' },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

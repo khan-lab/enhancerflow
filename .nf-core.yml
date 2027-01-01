@@ -2,7 +2,11 @@ repository_type: pipeline
 
 nf_core_version: 3.5.1
 
-lint: {}
+lint:
+  # nf-core's report_comment links to github.com/nf-core/enhancerflow and nf-co.re/enhancerflow, which do not exist
+  # while the pipeline is at github.com/khan-lab/enhancerflow: assets/multiqc_config.yml links there instead
+  multiqc_config:
+    - report_comment
 
 template:
   org: nf-core

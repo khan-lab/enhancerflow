@@ -1,0 +1,55 @@
+name: unique_peak_names
+description: Give every peak a unique name (ROSE2 merges peaks that share a name); decompress gzipped peak files
+keywords:
+  - peaks
+  - bed
+  - rose2
+tools:
+  - python:
+      description: Python
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/
+      licence: ["PSF-2.0"]
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'test' ]
+    - peaks:
+        type: file
+        description: Peak file (BED or narrowPeak), optionally gzipped
+        pattern: "*.{bed,narrowPeak}{,.gz}"
+
+output:
+  - peaks:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - unique/*:
+          type: file
+          description: |
+            The peak file, decompressed. Unchanged if every peak had a unique name; otherwise
+            every peak is named peak_<n> in file order, with coordinates and other columns kept
+          pattern: "unique/*.{bed,narrowPeak}"
+  - mapping:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. [ id:'test' ]
+      - "*.peak_names.tsv":
+          type: file
+          description: Only if the peaks were renamed. Line number, original name and new name of each peak
+          pattern: "*.peak_names.tsv"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+
+authors:
+  - "@Maherjerry"

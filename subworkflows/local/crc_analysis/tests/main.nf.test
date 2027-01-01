@@ -1,0 +1,79 @@
+nextflow_workflow {
+
+    name "Test Subworkflow CRC_ANALYSIS"
+    script "../main.nf"
+    workflow "CRC_ANALYSIS"
+
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "crc_analysis"
+
+    // crc stops with an error on a super-enhancer table with only its header line: that sample is left out of
+    // REFSEQ_TO_SYMBOLS and CRC, with a warning, and the other sample still runs
+    test("one sample with super-enhancers, one without - stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def with_se = file("${moduleDir}/tests/testdata/with_se_REGION_TO_GENE.txt", checkIfExists: true)
+                def no_se   = file("${moduleDir}/tests/testdata/no_se_REGION_TO_GENE.txt", checkIfExists: true)
+                def called  = file("${moduleDir}/tests/testdata/with_se_AllStitched.table.txt", checkIfExists: true)
+                def typical = file("${moduleDir}/tests/testdata/no_se_AllStitched.table.txt", checkIfExists: true)
+
+                input[0] = channel.of([ [ id:'with_se' ], with_se ], [ [ id:'no_se' ], no_se ])
+                input[1] = channel.of([ [ id:'no_se' ], typical ], [ [ id:'with_se' ], called ])
+                // Stub processes only stage the remaining files.
+                input[2] = channel.of([ [ id:'with_se' ], called ], [ [ id:'no_se' ], typical ])
+                input[3] = channel.of([ [ id:'with_se' ], called ], [ [ id:'no_se' ], typical ])
+                input[4] = channel.value(file("${moduleDir}/tests/testdata/genome.fa"))
+                input[5] = channel.value([])
+                input[6] = 'hg38'
+                """
+            }
+        }
+
+        then {
+            def ran = workflow.trace.tasks()*.name.collect { it.tokenize(':')[-1] }.sort()
+            // the warning is in the run's log (Nextflow prints no warnings to the console in nf-test)
+            def warned = new File("${outputDir}/../meta/nextflow.log").text.contains('No super-enhancers in sample no_se: CRC is skipped for it')
+            assertAll(
+                { assert workflow.success },
+                { assert ran == [ 'CRC (with_se)', 'REFSEQ_TO_SYMBOLS (with_se)', 'SPLIT_FASTA (genome)' ] },
+                { assert workflow.out.clique_scores.collect { meta, _scores -> meta.id } == [ 'with_se' ] },
+                { assert warned }
+            )
+        }
+    }
+
+    test("header-only mapping despite a called super-enhancer - stub") {
+        options "-stub"
+        when {
+            params {
+                outdir = "$outputDir"
+            }
+            workflow {
+                """
+                def meta = [ id:'truncated' ]
+                def mapping = file("${moduleDir}/tests/testdata/no_se_REGION_TO_GENE.txt")
+                def calls = file("${moduleDir}/tests/testdata/with_se_AllStitched.table.txt")
+                input[0] = channel.of([meta, mapping])
+                input[1] = channel.of([meta, calls])
+                input[2] = channel.of([meta, calls])
+                input[3] = channel.of([meta, calls])
+                input[4] = channel.value(file("${moduleDir}/tests/testdata/genome.fa"))
+                input[5] = channel.value([])
+                input[6] = 'hg38'
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            assert new File("${outputDir}/../meta/nextflow.log").text.contains('ROSE2 super-enhancers disagree for sample truncated')
+        }
+    }
+}

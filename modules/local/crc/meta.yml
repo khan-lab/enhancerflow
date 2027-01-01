@@ -1,17 +1,19 @@
-name: coltron
-description: Core regulatory circuitry analysis using Coltron
+name: crc
+description: Map core regulatory circuitry (CRC) from super-enhancer-associated transcription factors
 keywords:
   - transcription factors
   - core regulatory circuitry
   - super-enhancers
   - gene regulatory networks
 tools:
-  - coltron:
-      description: Core regulatory circuitry analysis tool
+  - crc:
+      description: |
+        CRC (formerly CRC Mapper) finds super-enhancer-associated TFs, scans their enhancers
+        for TF motifs with FIMO, and scores the auto-regulated TF cliques
       homepage: https://github.com/linlabcode/CRC
       documentation: https://github.com/linlabcode/CRC
       tool_dev_url: https://github.com/linlabcode/CRC
-      doi: "10.1016/j.cell.2018.04.033"
+      doi: "10.1101/gr.197590.115"
       licence: ["MIT"]
 
 input:
@@ -21,19 +23,18 @@ input:
           Groovy Map containing sample information
     - enhancer_table:
         type: file
-        description: ROSE2 all enhancers table
-        pattern: "*_AllEnhancers.table.txt"
-    - subpeak_bed:
+        description: ROSE2 super-enhancer REGION_TO_GENE table with gene symbols (from REFSEQ_TO_SYMBOLS)
+        pattern: "*_REGION_TO_GENE_symbols.txt"
+    - subpeaks:
         type: file
-        description: Constituent peaks BED file
-        pattern: "*.bed"
-  - fasta:
-      type: file
-      description: Reference genome FASTA file
-      pattern: "*.{fa,fasta}"
+        description: Peak BED file; crc searches for motifs in the peaks inside each super-enhancer
+        pattern: "*.{bed,narrowPeak}"
+  - chrom_dir:
+      type: directory
+      description: One FASTA per chromosome (<chrom>.fa), 50 bases per line (from SPLIT_FASTA)
   - genome:
       type: string
-      description: Genome assembly name (e.g., hg38, mm10)
+      description: Genome build supported by crc (HG19, HG38, MM10 or RN6; case-insensitive)
 
 output:
   - output_dir:
@@ -43,7 +44,7 @@ output:
             Groovy Map containing sample information
       - "${prefix}/":
           type: directory
-          description: Directory containing all Coltron CRC analysis results
+          description: Directory containing all crc results
   - clique_scores:
       - meta:
           type: map
@@ -79,5 +80,6 @@ output:
 
 authors:
   - "@asntech"
+  - "@Maherjerry"
 maintainers:
   - "@asntech"

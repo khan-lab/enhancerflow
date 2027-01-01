@@ -30,8 +30,8 @@
                     "schema": "assets/schema_contrastsheet.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Path to comma-separated file defining differential analysis contrasts.",
-                    "help_text": "Optional. Specify contrasts for differential analysis. Format: contrast,case,control. Groups are defined as condition (or condition:timepoint if timepoint column exists in samplesheet).",
+                    "description": "Not supported in this version: a run with it stops at start-up. Path to a comma-separated file of contrasts.",
+                    "help_text": "Not supported in this version: a run with `--contrastsheet` stops at start-up, and no step does a differential analysis (with the parsing fixed it would only write a design summary). Intended format: contrast,case,control. Groups are defined as condition (or condition:timepoint if timepoint column exists in samplesheet). The comparison between conditions does not need it: it groups the samples by condition.",
                     "fa_icon": "fas fa-file-csv"
                 },
                 "outdir": {
@@ -164,7 +164,8 @@
                 },
                 "skip_crc": {
                     "type": "boolean",
-                    "description": "Skip Coltron CRC analysis"
+                    "description": "Skip core regulatory circuitry (CRC) analysis",
+                    "help_text": "CRC runs when a genome FASTA (`--fasta`) is given and ROSE2 is not skipped. It does not depend on `--skip_motifs`."
                 },
                 "skip_great": {
                     "type": "boolean",
@@ -174,13 +175,25 @@
                     "type": "boolean",
                     "description": "Skip cross-condition comparison analysis"
                 },
+                "skip_rose2": {
+                    "type": "boolean",
+                    "description": "Skip super-enhancer calling with ROSE2, and the steps that use its super-enhancers"
+                },
                 "overlap_fraction": {
                     "type": "number",
                     "default": 0.5,
                     "description": "Minimum reciprocal overlap fraction for intervene",
-                    "help_text": "Fraction of each super-enhancer that must overlap for intervene analysis (0.0-1.0)",
+                    "help_text": "Fraction of each of two super-enhancers that must overlap (0.0-1.0) for the pairwise Jaccard heatmap. 0 counts any overlap of at least 1 bp. The Venn and UpSet plots always count any overlap.",
                     "minimum": 0.0,
                     "maximum": 1.0
+                },
+                "fragment_size": {
+                    "type": "integer",
+                    "default": 0,
+                    "minimum": 0,
+                    "description": "Fragment length used to extend single-end reads in plotFingerprint (0 = no extension)",
+                    "help_text": "Used by the nf-core plotFingerprint module only for samples marked as single-end (meta.single_end). The samplesheet has no such column yet, so reads are not extended.",
+                    "hidden": true
                 }
             }
         },
@@ -312,6 +325,12 @@
                     "description": "Boolean whether to validate parameters against the schema at runtime",
                     "default": true,
                     "fa_icon": "fas fa-check-square",
+                    "hidden": true
+                },
+                "debug_meta": {
+                    "type": "boolean",
+                    "description": "Print the metadata read from the samplesheet for each sample",
+                    "fa_icon": "fas fa-bug",
                     "hidden": true
                 },
                 "pipelines_testdata_base_path": {

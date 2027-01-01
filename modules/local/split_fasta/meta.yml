@@ -1,0 +1,33 @@
+name: split_fasta
+description: Split a genome FASTA into one file per sequence, 50 bases per line, for crc
+keywords:
+  - fasta
+  - genome
+  - split
+  - crc
+tools:
+  - python:
+      description: Python
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/
+      licence: ["PSF-2.0"]
+
+input:
+  - fasta:
+      type: file
+      description: Genome FASTA, optionally gzipped
+      pattern: "*.{fa,fasta,fna}{,.gz}"
+
+output:
+  - chrom_dir:
+      - chroms:
+          type: directory
+          description: One FASTA per sequence (<name>.fa), re-wrapped at 50 bases per line
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+
+authors:
+  - "@Maherjerry"

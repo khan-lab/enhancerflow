@@ -25,9 +25,11 @@ workflow SUPERENHANCER_CALLING {
         .flatMap { meta, peaks, bam, control_bam ->
             def bams_to_index = [[meta, bam]]
             if (control_bam && control_bam.name != 'NO_FILE' && !control_bam.toString().isEmpty()) {
-                // Create a new meta for control BAM
+                // Create a new meta for control BAM; control_of names its sample, because a sample ID
+                // may itself end in _control
                 def control_meta = meta.clone()
                 control_meta.id = "${meta.id}_control"
+                control_meta.control_of = meta.id
                 bams_to_index.add([control_meta, control_bam])
             }
             return bams_to_index
@@ -46,9 +48,8 @@ workflow SUPERENHANCER_CALLING {
     //
     ch_bam_bai = SAMTOOLS_INDEX.out.bai
         .map { meta, bai ->
-            // Remove _control suffix if present to match original meta
-            def original_id = meta.id.replaceAll('_control$', '')
-            [original_id, meta.id.endsWith('_control'), bai]
+            // The sample's ID, and whether this is the index of its control BAM
+            [meta.control_of ?: meta.id, meta.control_of != null, bai]
         }
 
     ch_for_rose2 = ch_samples

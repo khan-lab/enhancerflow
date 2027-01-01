@@ -1,0 +1,50 @@
+name: refseq_to_symbols
+description: Replace the RefSeq IDs in ROSE2's REGION_TO_GENE table with gene symbols, for crc
+keywords:
+  - rose2
+  - refseq
+  - gene symbols
+  - crc
+tools:
+  - python:
+      description: Python
+      homepage: https://www.python.org/
+      documentation: https://docs.python.org/
+      licence: ["PSF-2.0"]
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. [ id:'sample1' ]
+    - region_to_gene:
+        type: file
+        description: ROSE2 super-enhancer REGION_TO_GENE table (RefSeq IDs)
+        pattern: "*_REGION_TO_GENE.txt"
+    - gene_to_region:
+        type: file
+        description: ROSE2 super-enhancer GENE_TO_REGION table of the same run (symbol and RefSeq ID)
+        pattern: "*_GENE_TO_REGION.txt"
+  - gtf:
+      type: file
+      description: RefSeq GTF (optional), to convert IDs missing from GENE_TO_REGION
+      pattern: "*.gtf{,.gz}"
+
+output:
+  - table:
+      - meta:
+          type: map
+          description: Groovy Map containing sample information
+      - "*_REGION_TO_GENE_symbols.txt":
+          type: file
+          description: REGION_TO_GENE table with gene symbols in OVERLAP_GENES, PROXIMAL_GENES and CLOSEST_GENE
+          pattern: "*_REGION_TO_GENE_symbols.txt"
+  - versions:
+      - versions.yml:
+          type: file
+          description: File containing software versions
+          pattern: "versions.yml"
+
+authors:
+  - "@Maherjerry"

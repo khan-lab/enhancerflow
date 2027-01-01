@@ -20,8 +20,9 @@ process ROSE_TO_BEDS {
 
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
+    // rose_to_beds.py is a module binary (resources/usr/bin): Nextflow puts it on the PATH and mounts it in the container
     """
-    python ${moduleDir}/bin/rose_to_beds.py \\
+    rose_to_beds.py \\
         --rose ${all_enhancers} \\
         --peaks ${peaks} \\
         --outdir . \\

@@ -10,17 +10,22 @@ keywords:
   - correlation
 components:
   - intervene
-  - deeptools_multibigwigsummary
-  - deeptools_plotcorrelation
-  - deeptools_computematrix
-  - deeptools_plotprofile
-  - deeptools_plotheatmap
-  - bedtools_sort
-  - bedtools_merge
+  - deeptools/multibigwigsummary
+  - deeptools/plotcorrelation
+  - deeptools/computematrix
+  - deeptools/plotprofile
+  - deeptools/plotheatmap
+  - find/concatenate
+  - bedtools/sort
+  - bedtools/merge
 input:
   - ch_super_enhancers:
       type: channel
       description: Channel containing super-enhancer BED files with condition metadata
+      pattern: "[ meta, bed ]"
+  - ch_typical_enhancers:
+      type: channel
+      description: Channel containing typical-enhancer BED files with condition metadata
       pattern: "[ meta, bed ]"
   - ch_bigwigs:
       type: channel
@@ -44,7 +49,7 @@ output:
   - individual_heatmap:
       type: file
       description: Pairwise heatmap of individual samples
-      pattern: "*_pairwise.pdf"
+      pattern: "Intervene_pairwise*.pdf"
   - condition_overlap:
       type: directory
       description: Intervene output directory for condition-level comparison
@@ -59,15 +64,15 @@ output:
   - condition_heatmap:
       type: file
       description: Pairwise heatmap of conditions
-      pattern: "*_pairwise.pdf"
+      pattern: "Intervene_pairwise*.pdf"
   - merged_ses:
       type: file
       description: Merged super-enhancers per condition
       pattern: "*.bed"
   - correlation_matrix:
       type: file
-      description: deepTools multiBigwigSummary matrix
-      pattern: "*.npz"
+      description: deepTools plotCorrelation matrix of correlation coefficients
+      pattern: "*.tab"
   - correlation_heatmap:
       type: file
       description: Sample correlation heatmap

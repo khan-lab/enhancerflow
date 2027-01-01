@@ -26,13 +26,76 @@ nextflow_process {
                     [ id:'no_blacklist' ],
                     []
                 ]
+                input[2] = []
                 """
             }
         }
 
         then {
+            // genome-wide bins: no --BED, and one row per 10 kb bin of the 29,903 bp genome, one column per bigWig
+            def npz     = process.out.matrix[0][1]
+            def command = new File(new File(npz).parentFile, '.command.sh').text
+            def shape   = { archive ->   // rows and columns of the score matrix, from the .npy header in the .npz
+                def zip = new java.util.zip.ZipFile(archive)
+                try {
+                    def header = new String(zip.getInputStream(zip.getEntry('matrix.npy')).bytes, 'ISO-8859-1') =~ /'shape': \((\d+), (\d+)\)/
+                    header.find() ? [ header.group(1) as int, header.group(2) as int ] : null
+                } finally {
+                    zip.close()
+                }
+            }
             assertAll(
                 { assert process.success },
+                { assert command.contains('multiBigwigSummary bins') && !command.contains('--BED') },
+                { assert shape(npz) == [ 3, 2 ] },
+                { assert snapshot(process.out).match() }
+            )
+        }
+
+    }
+
+    test("sarscov2 - bigwig - bed") {
+
+        when {
+            process {
+                """
+                def bigwig1 = file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bigwig/test.bigwig', checkIfExists: true)
+                def bigwig2 = file(params.modules_testdata_base_path + 'genomics/sarscov2/illumina/bigwig/test.bigwig', checkIfExists: true).copyTo('test2.bigwig')
+
+                input[0] = [
+                    [ id:'test' ], // meta map
+                    [ bigwig1, bigwig2 ],
+                    [ "test_bigwig1", "test_bigwig2" ]
+                ]
+                input[1] = [
+                    [ id:'no_blacklist' ],
+                    []
+                ]
+                input[2] = file(params.modules_testdata_base_path + 'genomics/sarscov2/genome/bed/test.bed', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            // BED-file mode: the command names the BED, and the matrix has one row per BED region, one column per bigWig
+            def npz     = process.out.matrix[0][1]
+            def work    = new File(npz).parentFile
+            def command = new File(work, '.command.sh').text
+            def regions = new File(work, 'test.bed').readLines().findAll { it.trim() }.size()
+            def shape   = { archive ->   // rows and columns of the score matrix, from the .npy header in the .npz
+                def zip = new java.util.zip.ZipFile(archive)
+                try {
+                    def header = new String(zip.getInputStream(zip.getEntry('matrix.npy')).bytes, 'ISO-8859-1') =~ /'shape': \((\d+), (\d+)\)/
+                    header.find() ? [ header.group(1) as int, header.group(2) as int ] : null
+                } finally {
+                    zip.close()
+                }
+            }
+            assertAll(
+                { assert process.success },
+                { assert command.contains('multiBigwigSummary BED-file --BED test.bed') },
+                { assert regions == 4 },
+                { assert shape(npz) == [ regions, 2 ] },
                 { assert snapshot(process.out).match() }
             )
         }
@@ -58,6 +121,7 @@ nextflow_process {
                     [ id:'no_blacklist' ],
                     []
                 ]
+                input[2] = []
                 """
             }
         }

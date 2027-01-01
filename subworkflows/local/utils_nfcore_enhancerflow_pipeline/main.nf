@@ -239,35 +239,81 @@ def genomeExistsError() {
     }
 }
 //
+// Tools to cite: [tool name in the software versions, in-text citation, reference].
+// A tool is cited when it is in the collated software versions, i.e. when it ran.
+//
+def toolReferences(tools_used) {
+    def refs = [
+        ['samtools',
+            "SAMtools (Danecek et al. 2021)",
+            "Danecek P, Bonfield JK, Liddle J, Marshall J, Ohan V, Pollard MO, Whitwham A, Keane T, McCarthy SA, Davies RM, Li H. Twelve years of SAMtools and BCFtools. GigaScience. 2021;10(2):giab008. doi: <a href='https://doi.org/10.1093/gigascience/giab008'>10.1093/gigascience/giab008</a>"],
+        ['rose2',
+            "ROSE2 (Lov&eacute;n et al. 2013; Whyte et al. 2013)",
+            "Lov&eacute;n J, Hoke HA, Lin CY, Lau A, Orlando DA, Vakoc CR, Bradner JE, Lee TI, Young RA. Selective inhibition of tumor oncogenes by disruption of super-enhancers. Cell. 2013;153(2):320-334. doi: <a href='https://doi.org/10.1016/j.cell.2013.03.036'>10.1016/j.cell.2013.03.036</a>"],
+        ['rose2',
+            "",
+            "Whyte WA, Orlando DA, Hnisz D, Abraham BJ, Lin CY, Kagey MH, Rahl PB, Lee TI, Young RA. Master transcription factors and mediator establish super-enhancers at key cell identity genes. Cell. 2013;153(2):307-319. doi: <a href='https://doi.org/10.1016/j.cell.2013.03.035'>10.1016/j.cell.2013.03.035</a>"],
+        ['deeptools',
+            "deepTools (Ram&iacute;rez et al. 2016)",
+            "Ram&iacute;rez F, Ryan DP, Gr&uuml;ning B, Bhardwaj V, Kilpert F, Richter AS, Heyne S, D&uuml;ndar F, Manke T. deepTools2: a next generation web server for deep-sequencing data analysis. Nucleic Acids Res. 2016;44(W1):W160-W165. doi: <a href='https://doi.org/10.1093/nar/gkw257'>10.1093/nar/gkw257</a>"],
+        ['bedtools',
+            "BEDTools (Quinlan and Hall 2010)",
+            "Quinlan AR, Hall IM. BEDTools: a flexible suite of utilities for comparing genomic features. Bioinformatics. 2010;26(6):841-842. doi: <a href='https://doi.org/10.1093/bioinformatics/btq033'>10.1093/bioinformatics/btq033</a>"],
+        ['homer',
+            "HOMER (Heinz et al. 2010)",
+            "Heinz S, Benner C, Spann N, Bertolino E, Lin YC, Laslo P, Cheng JX, Murre C, Singh H, Glass CK. Simple combinations of lineage-determining transcription factors prime cis-regulatory elements required for macrophage and B cell identities. Mol Cell. 2010;38(4):576-589. doi: <a href='https://doi.org/10.1016/j.molcel.2010.05.004'>10.1016/j.molcel.2010.05.004</a>"],
+        ['meme',
+            "the MEME Suite (Bailey et al. 2015): FIMO (Grant et al. 2011) and SEA (Bailey and Grant 2021)",
+            "Bailey TL, Johnson J, Grant CE, Noble WS. The MEME Suite. Nucleic Acids Res. 2015;43(W1):W39-W49. doi: <a href='https://doi.org/10.1093/nar/gkv416'>10.1093/nar/gkv416</a>"],
+        ['meme',
+            "",
+            "Grant CE, Bailey TL, Noble WS. FIMO: scanning for occurrences of a given motif. Bioinformatics. 2011;27(7):1017-1018. doi: <a href='https://doi.org/10.1093/bioinformatics/btr064'>10.1093/bioinformatics/btr064</a>"],
+        ['meme',
+            "",
+            "Bailey TL, Grant CE. SEA: Simple Enrichment Analysis of motifs. bioRxiv. 2021. doi: <a href='https://doi.org/10.1101/2021.08.23.457422'>10.1101/2021.08.23.457422</a>"],
+        ['rgreat',
+            "rGREAT (Gu and H&uuml;bschmann 2023), an implementation of GREAT (McLean et al. 2010)",
+            "Gu Z, H&uuml;bschmann D. rGREAT: an R/Bioconductor package for functional enrichment on genomic regions. Bioinformatics. 2023;39(1):btac745. doi: <a href='https://doi.org/10.1093/bioinformatics/btac745'>10.1093/bioinformatics/btac745</a>"],
+        ['rgreat',
+            "",
+            "McLean CY, Bristor D, Hiller M, Clarke SL, Schaar BT, Lowe CB, Wenger AM, Bejerano G. GREAT improves functional interpretation of cis-regulatory regions. Nat Biotechnol. 2010;28(5):495-501. doi: <a href='https://doi.org/10.1038/nbt.1630'>10.1038/nbt.1630</a>"],
+        ['crc',
+            "CRC (Saint-Andr&eacute; et al. 2016)",
+            "Saint-Andr&eacute; V, Federation AJ, Lin CY, Abraham BJ, Reddy J, Lee TI, Bradner JE, Young RA. Models of human core transcriptional regulatory circuitries. Genome Res. 2016;26(3):385-396. doi: <a href='https://doi.org/10.1101/gr.197590.115'>10.1101/gr.197590.115</a>"],
+        ['intervene',
+            "Intervene (Khan and Mathelier 2017)",
+            "Khan A, Mathelier A. Intervene: a tool for intersection and visualization of multiple gene or genomic region sets. BMC Bioinformatics. 2017;18:287. doi: <a href='https://doi.org/10.1186/s12859-017-1708-7'>10.1186/s12859-017-1708-7</a>"],
+        ['multiqc',
+            "MultiQC (Ewels et al. 2016)",
+            "Ewels P, Magnusson M, Lundin S, K&auml;ller M. MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics. 2016;32(19):3047-3048. doi: <a href='https://doi.org/10.1093/bioinformatics/btw354'>10.1093/bioinformatics/btw354</a>"],
+    ]
+    // MultiQC makes the report, so it is cited before its own version is collected
+    return refs.findAll { ref -> ref[0] == 'multiqc' || ref[0] in tools_used }
+}
+
+//
+// Tool names in the collated software versions YAML (the keys of its indented lines)
+//
+def toolsInVersions(versions_yaml) {
+    return versions_yaml.readLines()
+        .findAll { line -> line.startsWith(' ') && line.contains(':') }
+        .collect { line -> line.trim().tokenize(':')[0].trim() }
+        .toSet()
+}
+
+//
 // Generate methods description for MultiQC
 //
-def toolCitationText() {
-    // TODO nf-core: Optionally add in-text citation tools to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "Tool (Foo et al. 2023)" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
-    def citation_text = [
-            "Tools used in the workflow included:",
-            "FastQC (Andrews 2010),",
-            "MultiQC (Ewels et al. 2016)",
-            "."
-        ].join(' ').trim()
-
-    return citation_text
+def toolCitationText(tools_used) {
+    def tools = toolReferences(tools_used).collect { ref -> ref[1] }.findAll { text -> text }
+    return "Tools used in the workflow included: ${tools.join(', ')}."
 }
 
-def toolBibliographyText() {
-    // TODO nf-core: Optionally add bibliographic entries to this list.
-    // Can use ternary operators to dynamically construct based conditions, e.g. params["run_xyz"] ? "<li>Author (2023) Pub name, Journal, DOI</li>" : "",
-    // Uncomment function in methodsDescriptionText to render in MultiQC report
-    def reference_text = [
-            "<li>Andrews S, (2010) FastQC, URL: https://www.bioinformatics.babraham.ac.uk/projects/fastqc/).</li>",
-            "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics , 32(19), 3047–3048. doi: /10.1093/bioinformatics/btw354</li>"
-        ].join(' ').trim()
-
-    return reference_text
+def toolBibliographyText(tools_used) {
+    return toolReferences(tools_used).collect { ref -> "<li>${ref[2]}</li>" }.join(' ')
 }
 
-def methodsDescriptionText(mqc_methods_yaml) {
+def methodsDescriptionText(mqc_methods_yaml, tools_used) {
     // Convert  to a named map so can be used as with familiar NXF ${workflow} variable syntax in the MultiQC YML file
     def meta = [:]
     meta.workflow = workflow.toMap()
@@ -287,13 +333,9 @@ def methodsDescriptionText(mqc_methods_yaml) {
     } else meta["doi_text"] = ""
     meta["nodoi_text"] = meta.manifest_map.doi ? "" : "<li>If available, make sure to update the text to include the Zenodo DOI of version of the pipeline used. </li>"
 
-    // Tool references
-    meta["tool_citations"] = ""
-    meta["tool_bibliography"] = ""
-
-    // TODO nf-core: Only uncomment below if logic in toolCitationText/toolBibliographyText has been filled!
-    // meta["tool_citations"] = toolCitationText().replaceAll(", \\.", ".").replaceAll("\\. \\.", ".").replaceAll(", \\.", ".")
-    // meta["tool_bibliography"] = toolBibliographyText()
+    // Tool references (only the tools that this run used)
+    meta["tool_citations"] = toolCitationText(tools_used)
+    meta["tool_bibliography"] = toolBibliographyText(tools_used)
 
 
     def methods_text = mqc_methods_yaml.text

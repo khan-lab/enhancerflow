@@ -1,32 +1,46 @@
 name: crc_analysis
-description: Identify core regulatory circuitry using Coltron
+description: Identify core regulatory circuitry using CRC
 keywords:
   - core regulatory circuitry
   - transcription factors
-  - coltron
+  - crc
   - gene regulatory networks
 components:
-  - coltron
+  - split_fasta
+  - refseq_to_symbols
+  - crc
 input:
-  - ch_enhancers:
+  - ch_region_to_gene:
       type: channel
-      description: Channel containing all enhancers tables
+      description: Channel containing ROSE2 super-enhancer REGION_TO_GENE tables (RefSeq IDs)
+      pattern: "[ meta, region_to_gene ]"
+  - ch_all_enhancers:
+      type: channel
+      description: Channel containing ROSE2 AllStitched tables for checking the super-enhancer assignments
       pattern: "[ meta, all_enhancers ]"
-  - ch_constituents:
+  - ch_gene_to_region:
       type: channel
-      description: Channel containing constituent peak BED files
-      pattern: "[ meta, constituent_bed ]"
+      description: Channel containing ROSE2 super-enhancer GENE_TO_REGION tables
+      pattern: "[ meta, gene_to_region ]"
+  - ch_peaks:
+      type: channel
+      description: Channel containing each sample's peak file (motifs are searched in the peaks inside each SE)
+      pattern: "[ meta, peaks ]"
   - ch_fasta:
       type: file
       description: Reference genome FASTA file
       pattern: "*.{fa,fasta}"
+  - ch_gtf:
+      type: file
+      description: RefSeq GTF file used to convert more RefSeq IDs to gene symbols (optional)
+      pattern: "*.gtf"
   - genome:
       type: string
-      description: Genome assembly name
+      description: Genome assembly name (HG19, HG38, MM10 or RN6)
 output:
   - output_dir:
       type: directory
-      description: Directory containing all Coltron results
+      description: Directory containing all crc results
   - clique_scores:
       type: file
       description: Clique scores for core TFs
@@ -45,5 +59,6 @@ output:
       pattern: "versions.yml"
 authors:
   - "@asntech"
+  - "@Maherjerry"
 maintainers:
   - "@asntech"

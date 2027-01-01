@@ -6,18 +6,24 @@ keywords:
   - transcription factors
   - super-enhancers
 components:
-  - extract_constituents
-  - homer_findmotifsgenome
-  - homer_annotatepeaks
+  - homer/findmotifsgenome
+  - homer/annotatepeaks
+  - bedtools_getfasta
+  - fimo
+  - sea
 input:
   - ch_super_enhancers:
       type: channel
-      description: Channel containing super-enhancer tables
-      pattern: "[ meta, super_enhancers ]"
-  - ch_peaks:
+      description: Channel containing super-enhancer BED files
+      pattern: "[ meta, bed ]"
+  - ch_se_constituents:
       type: channel
-      description: Channel containing original peak files
-      pattern: "[ meta, peaks ]"
+      description: Channel containing the constituent peaks of super-enhancers
+      pattern: "[ meta, bed ]"
+  - ch_te_constituents:
+      type: channel
+      description: Channel containing the constituent peaks of typical enhancers
+      pattern: "[ meta, bed ]"
   - ch_fasta:
       type: file
       description: Reference genome FASTA file
@@ -26,22 +32,44 @@ input:
       type: file
       description: GTF annotation file
       pattern: "*.gtf"
+  - ch_motif_db:
+      type: file
+      description: Motif database in MEME format for FIMO and SEA, or [] for the JASPAR database in the MEME container
+      pattern: "*.meme"
   - genome:
       type: string
       description: Genome assembly name
 output:
   - constituents:
       type: file
-      description: BED file of constituent peaks within super-enhancers
-      pattern: "*_constituent_peaks.bed"
-  - motifs:
+      description: BED file of constituent peaks within super-enhancers (the ch_se_constituents input)
+      pattern: "*_SEs_constituents.bed"
+  - homer_motifs_se:
       type: directory
-      description: Directory containing HOMER motif results
-      pattern: "motifs/"
-  - annotations:
+      description: HOMER findMotifsGenome results for super-enhancer constituent peaks
+  - homer_motifs_te:
+      type: directory
+      description: HOMER findMotifsGenome results for typical-enhancer constituent peaks
+  - homer_annotations:
       type: file
-      description: Annotated super-enhancers
-      pattern: "*_annotated.txt"
+      description: Super-enhancers annotated by HOMER annotatePeaks
+      pattern: "*annotatePeaks.txt"
+  - se_fimo:
+      type: file
+      description: FIMO motif matches in super-enhancer constituent peaks
+      pattern: "fimo.tsv"
+  - te_fimo:
+      type: file
+      description: FIMO motif matches in typical-enhancer constituent peaks
+      pattern: "fimo.tsv"
+  - se_sea:
+      type: file
+      description: SEA motif enrichment in super-enhancer constituent peaks
+      pattern: "sea.tsv"
+  - te_sea:
+      type: file
+      description: SEA motif enrichment in typical-enhancer constituent peaks
+      pattern: "sea.tsv"
   - versions:
       type: file
       description: File containing software versions

@@ -7,16 +7,13 @@ keywords:
   - H3K27ac
 components:
   - rose2
-  - samtools_index
+  - rose_to_beds
+  - samtools/index
 input:
   - ch_samples:
       type: channel
       description: Channel containing sample information with peaks, BAM, and control BAM
       pattern: "[ meta, peaks, bam, control_bam ]"
-  - ch_gtf:
-      type: file
-      description: GTF annotation file for TSS identification
-      pattern: "*.gtf"
   - genome:
       type: string
       description: Genome assembly name (e.g., hg38, mm10)
@@ -24,15 +21,59 @@ output:
   - all_enhancers:
       type: file
       description: Table of all enhancers with H3K27ac signal
-      pattern: "*_AllEnhancers.table.txt"
+      pattern: "*_AllStitched.table.txt"
   - super_enhancers:
       type: file
       description: Table of super-enhancers identified by inflection point
-      pattern: "*_SuperEnhancers.table.txt"
+      pattern: "*_SuperStitched.table.txt"
   - plots:
       type: file
       description: Plot showing enhancer ranking and SE cutoff
       pattern: "*_Plot_points.png"
+  - ses:
+      type: file
+      description: Super-enhancers as BED
+      pattern: "*_SEs.bed"
+  - tes:
+      type: file
+      description: Typical enhancers as BED
+      pattern: "*_TEs.bed"
+  - ses_constituents:
+      type: file
+      description: Constituent peaks of super-enhancers as BED
+      pattern: "*_SEs_constituents.bed"
+  - tes_constituents:
+      type: file
+      description: Constituent peaks of typical enhancers as BED
+      pattern: "*_TEs_constituents.bed"
+  - super_region_to_gene:
+      type: file
+      description: ROSE2 genes near each super-enhancer
+      pattern: "*_SuperStitched.table_REGION_TO_GENE.txt"
+  - super_gene_to_region:
+      type: file
+      description: ROSE2 super-enhancers near each gene
+      pattern: "*_SuperStitched.table_GENE_TO_REGION.txt"
+  - super_with_genes:
+      type: file
+      description: ROSE2 super-enhancer table with nearby genes
+      pattern: "*_SuperStitched.table.table_withGENES.txt"
+  - all_region_to_gene:
+      type: file
+      description: ROSE2 genes near each enhancer
+      pattern: "*_AllStitched.table_REGION_TO_GENE.txt"
+  - all_gene_to_region:
+      type: file
+      description: ROSE2 enhancers near each gene
+      pattern: "*_AllStitched.table_GENE_TO_REGION.txt"
+  - all_with_genes:
+      type: file
+      description: ROSE2 enhancer table with nearby genes
+      pattern: "*_AllStitched.table.table_withGENES.txt"
+  - bam_bai:
+      type: channel
+      description: BAM index of each sample and control
+      pattern: "[ id, is_control, bai ]"
   - versions:
       type: file
       description: File containing software versions

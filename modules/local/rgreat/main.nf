@@ -5,7 +5,7 @@ process RGREAT {
     conda "${moduleDir}/environment.yml"
 
     container 'ghcr.io/khan-lab/rgreat:sha-0893d90'
-    
+
     input:
     tuple val(meta), path(super_enhancers)
     val genome
@@ -21,7 +21,7 @@ process RGREAT {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    #Run rGREAT for GO:BP, GO:MF, GO:CC, MSigDB:H 
+    #Run rGREAT for GO:BP, GO:MF, GO:CC, MSigDB:H
 
     run_rgreat.sh \\
         --bed ${super_enhancers} \\
@@ -29,7 +29,7 @@ process RGREAT {
         --outdir ${prefix} \\
         --collection "GO:BP" \\
         --prefix ${prefix}
-    
+
     run_rgreat.sh \\
         --bed ${super_enhancers} \\
         --genome ${genome} \\
@@ -40,20 +40,22 @@ process RGREAT {
     # Write version information
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-    rgreat: \$(Rscript -e 'cat(as.character(utils::packageVersion("rGREAT")))')
-    r: \$(Rscript -e 'cat(R.version.string)')
+        rgreat: \$(Rscript -e 'cat(as.character(utils::packageVersion("rGREAT")))')
+        r-base: \$(Rscript -e 'cat(as.character(getRversion()))')
     END_VERSIONS
     """
 
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
+    mkdir -p ${prefix}
     touch ${prefix}/${prefix}_great_enrichment.tsv
     touch ${prefix}/${prefix}_great_volcano.pdf
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        rgreat: 2.4.0
+        rgreat: 2.10.0
+        r-base: 4.5.2
     END_VERSIONS
     """
 }

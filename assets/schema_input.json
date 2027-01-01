@@ -4,13 +4,14 @@
     "title": "nf-core/enhancerflow pipeline - params.input schema",
     "description": "Schema for the file provided with params.input",
     "type": "array",
+    "uniqueEntries": ["sample"],
     "items": {
         "type": "object",
         "properties": {
             "sample": {
                 "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Sample name must be provided and cannot contain spaces",
+                "errorMessage": "Sample name must be provided, without spaces, and must not be a number alone (e.g. S1, not 1)",
                 "meta": ["id"]
             },
             "peaks": {
@@ -37,13 +38,13 @@
             "condition": {
                 "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Condition must not contain spaces",
+                "errorMessage": "Condition must be text without spaces, not a number alone (e.g. group1, not 1)",
                 "meta": ["condition"]
             },
             "timepoint": {
                 "type": "string",
                 "pattern": "^\\S+$",
-                "errorMessage": "Timepoint must not contain spaces",
+                "errorMessage": "Timepoint must be text without spaces, not a number alone (e.g. 24h, not 24)",
                 "meta": ["timepoint"]
             }
         },

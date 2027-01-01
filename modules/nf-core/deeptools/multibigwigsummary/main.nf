@@ -10,6 +10,7 @@ process DEEPTOOLS_MULTIBIGWIGSUMMARY {
     input:
     tuple val(meta) , path(bigwigs) , val(labels)
     tuple val(meta2), path(blacklist)
+    path(regions)    // optional BED file(s): summarise these regions instead of genome-wide bins
 
     output:
     tuple val(meta), path("*.npz"), emit: matrix
@@ -23,8 +24,9 @@ process DEEPTOOLS_MULTIBIGWIGSUMMARY {
     def prefix = task.ext.prefix ?: "all_bigwig"
     def blacklist_cmd = blacklist ? "--blackListFileName ${blacklist}" : ""
     def label  = labels ? "--labels ${labels.join(' ')}" : ''
+    def mode   = regions ? "BED-file --BED ${regions}" : 'bins'
     """
-    multiBigwigSummary bins \\
+    multiBigwigSummary ${mode} \\
         $args \\
         $label \\
         --bwfiles ${bigwigs.join(' ')} \\

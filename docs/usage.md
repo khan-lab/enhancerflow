@@ -1,56 +1,52 @@
 # nf-core/enhancerflow: Usage
 
-## :warning: Please read this documentation on the nf-core website: [https://nf-co.re/seia/usage](https://nf-co.re/seia/usage)
-
 > _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
 
 ## Introduction
 
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
+EnhancerFlow calls super-enhancers with ROSE2 from aligned reads (BAM) and peak calls of each sample, then
+annotates them (motifs, core regulatory circuitry, GO terms) and compares samples between conditions. This page
+describes the input files and how to run the pipeline; [`output.md`](output.md) describes the results.
 
 ## Samplesheet input
 
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with a header row, as in the example below.
 
 ```bash
 --input '[path to samplesheet file]'
 ```
 
-### Multiple runs of the same sample
-
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
-
 ```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+sample,condition,timepoint,bam,peaks,control_bam
+WT_T0_r1,WT,T0,data/WT_T0_r1.bam,data/WT_T0_r1.narrowPeak,data/INPUT_shared.bam
+KO_T0_r1,KO,T0,data/KO_T0_r1.bam,data/KO_T0_r1.narrowPeak,data/INPUT_shared.bam
 ```
 
-### Full samplesheet
+| Column        | Description                                                                                                                                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample`      | Required. Sample name, without spaces. Each sample name must be unique: a samplesheet that repeats a name is rejected before any step runs (replicates are not merged).                                                           |
+| `bam`         | Required. Coordinate-sorted BAM file of the sample (ChIP-seq or similar), with the extension `.bam`.                                                                                                                              |
+| `peaks`       | Required. Peak calls of the sample in narrowPeak or BED format (`.narrowPeak`, `.bed`, optionally gzipped). Peaks with missing or repeated names are renamed `peak_<n>` in file order.                                            |
+| `control_bam` | Optional. BAM file of the matching control (input), with the extension `.bam`. Several samples can share one control BAM.                                                                                                         |
+| `condition`   | Optional. Group of the sample for the comparison between conditions. Samples with a blank or missing `condition` are analysed on their own but left out of the comparison, which runs when at least two samples have a condition. |
+| `timepoint`   | Optional. Time point of the sample, used only by the contrastsheet (not supported in this version).                                                                                                                               |
 
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
+`sample`, `condition` and `timepoint` must be text without spaces. A value made only of digits, such as `1` or `24`, is read as a number and rejected: write `group1` or `24h` instead.
 
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
+An [example samplesheet](../assets/samplesheet.csv) (without the optional `condition` and `timepoint` columns) has been provided with the pipeline.
 
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
+## Contrastsheet input
+
+> [!WARNING]
+> The contrastsheet is not supported in this version: a run with `--contrastsheet` stops at start-up, before any
+> step runs. Run without it; the comparison between conditions does not need it.
+
+The contrastsheet (`--contrastsheet`) was meant to define contrasts for a differential analysis, which this version does not have: even with its parsing fixed, it would only write a design summary. Its intended format, not usable now, has `contrast`, `case` and `control` columns, with groups defined by `condition`, or by `condition:timepoint` when time points are given:
+
+```csv title="contrastsheet.csv"
+contrast,case,control
+KO_vs_WT,KO,WT
 ```
-
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-
-An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
 
 ## Running the pipeline
 

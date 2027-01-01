@@ -1,0 +1,28 @@
+RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	EVALUE	LOG_EVALUE	QVALUE	LOG_QVALUE
+1	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1596.1	ZNF460	GCCTCMGCCTCCCRAG	879	47.11	18	0.96	46.3	18	1.80e-233	-535.92	1.58e-230	-529.14	8.25e-231	-529.79
+2	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1587.1	ZNF135	CCTCGACCTCCYRR	907	48.61	77	4.13	11.6	14	6.27e-181	-414.93	5.51e-178	-408.15	1.44e-178	-409.50
+3	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0728.1	Nr2F6	RAGGTCAARAGGTCA	482	25.83	23	1.23	20.1	11	3.49e-113	-258.94	3.07e-110	-252.16	5.35e-111	-253.91
+4	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA2121.1	ZNF213	GCCCAGGCDGSR	735	39.39	142	7.61	5.15	14	2.07e-97	-222.62	1.82e-94	-215.84	2.38e-95	-217.88
+5	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1994.2	Nkx2-1	CACTTGA	551	29.53	65	3.48	8.36	13	3.20e-97	-222.19	2.82e-94	-215.41	2.94e-95	-217.67
+6	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0859.2	Rarg	RAGGTCAAAAGGTCA	451	24.17	58	3.11	7.66	9.3	9.70e-77	-175.03	8.53e-74	-168.25	7.42e-75	-170.69
+7	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA2125.1	Zfp809	WTCCCAGCC	1031	55.25	395	21.17	2.61	12	5.78e-66	-150.22	5.08e-63	-143.44	3.79e-64	-146.03
+8	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0773.1	MEF2D	DCTAWAAATAGM	705	37.78	207	11.09	3.39	10	1.76e-64	-146.80	1.55e-61	-140.02	1.01e-62	-142.75
+9	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0660.1	MEF2B	RCTAWAAATAGC	726	38.91	228	12.22	3.17	10	2.00e-61	-139.76	1.76e-58	-132.98	1.02e-59	-135.83
+10	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1969.2	THRA	GTGTCCTCABRTGACCTY	309	16.56	32	1.71	9.39	15	2.35e-58	-132.69	2.07e-55	-125.92	1.08e-56	-128.87
+11	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0052.5	MEF2A	CTAAAAATAG	717	38.42	238	12.75	3	13	1.09e-56	-128.86	9.55e-54	-122.08	4.53e-55	-125.13
+12	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0146.3	Zfx	GCCBVGGCCT	363	19.45	60	3.22	5.97	15	3.11e-54	-123.20	2.74e-51	-116.42	1.11e-52	-119.63
+13	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1515.2	KLF2	CCACRCCC	515	27.60	133	7.13	3.85	14	3.15e-54	-123.19	2.77e-51	-116.41	1.11e-52	-119.63
+14	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1516.2	KLF3	GRCCRCGCCC	527	28.24	145	7.77	3.62	13	4.16e-52	-118.31	3.66e-49	-111.53	1.36e-50	-114.82
+15	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0494.2	Nr1h3::Rxra	TGACCTNNAGTRACCY	533	28.56	166	8.90	3.2	13	4.97e-46	-104.32	4.37e-43	-97.54	1.52e-44	-100.89
+16	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0857.1	Rarb	AAAGGTCAAAAGGTCA	258	13.83	32	1.71	7.85	9.4	2.31e-45	-102.78	2.03e-42	-96.00	6.63e-44	-99.42
+17	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0829.3	SREBF1	ATCACSTGAT	440	23.58	126	6.75	3.47	13	4.96e-42	-95.11	4.36e-39	-88.33	1.34e-40	-91.81
+18	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0149.1	EWSR1-FLI1	GGAAGGAAGGAAGGAAGG	354	18.97	83	4.45	4.23	0.046	3.25e-41	-93.23	2.85e-38	-86.45	8.28e-40	-89.99
+19	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA2099.1	ZNF770	CGGCCTCA	560	30.01	198	10.61	2.82	14	3.89e-41	-93.05	3.42e-38	-86.27	9.39e-40	-89.86
+20	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1959.2	KLF7	GGGCGGGG	587	31.46	218	11.68	2.68	14	3.65e-40	-90.81	3.21e-37	-84.03	8.39e-39	-87.67
+21	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0497.2	MEF2C	CYAAAAATAGM	783	41.96	356	19.08	2.2	12	1.11e-37	-85.09	9.72e-35	-78.32	2.42e-36	-82.01
+22	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1710.2	ZNF257	GAGGCRAGRG	1011	54.18	517	27.71	1.95	12	2.15e-37	-84.43	1.89e-34	-77.65	4.48e-36	-81.39
+23	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA1540.3	NR5A1	AGTTCAAGGTCA	632	33.87	259	13.88	2.43	12	5.27e-37	-83.53	4.63e-34	-76.76	1.05e-35	-80.54
+24	/opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme	MA0493.3	KLF1	GGGYGGGG	771	41.32	359	19.24	2.14	13	1.97e-35	-79.91	1.73e-32	-73.14	3.76e-34	-76.96
+# SEA (Simple Enrichment Analysis): Version 5.5.9 compiled on Feb 24 2026 at 22:55:03
+# The format of this file is described at https://meme-suite.org/meme/doc/sea-output-format.html.
+# sea --p HCT116_H3K27ac.fa --m /opt/meme/db/motif_databases/JASPAR/JASPAR2024_CORE_vertebrates_non-redundant_v2.meme --oc HCT116_H3K27ac_sea

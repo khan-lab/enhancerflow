@@ -1,0 +1,2 @@
+reads	reads_in_peaks	peaks
+100000	999	2500

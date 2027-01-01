@@ -3,7 +3,7 @@ process ROSE2 {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    
+
     container 'ghcr.io/khan-lab/rose:2.0.1'
 
     input:
@@ -34,7 +34,7 @@ process ROSE2 {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def control = control_bam && control_bam.name != 'NO_FILE' ? "-c ${control_bam}" : ""
-    def stitch = params.stitch_distance ?: 12500 
+    def stitch = params.stitch_distance ?: 12500
     def tss = params.tss_exclusion ?: 2500
     // rose2 puts -g/--genome and --custom in an argparse mutually-exclusive
     // group, and -g only accepts {MM8,MM9,MM10,HG18,HG19,HG38}. For an
@@ -55,9 +55,10 @@ process ROSE2 {
         --stitch ${stitch} \\
         ${args}
 
+    # package version: pyrose2 2.0.1 still prints 2.0.0 for `rose2 --version`
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        rose2: \$(echo "1.0")
+        rose2: \$(python3 -c "import importlib.metadata as m; print(m.version('pyrose2'))")
     END_VERSIONS
     """
 
@@ -65,10 +66,13 @@ process ROSE2 {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     mkdir -p ${prefix}
-    touch ${prefix}/${prefix}_AllStitched.table.txt
+    printf 'REGION_ID\\tCHROM\\tSTART\\tSTOP\\tNUM_LOCI\\tCONSTITUENT_SIZE\\tsignal\\tstitchedPeakRank\\tisSuper\\n1_stub_lociStitched\\tchr1\\t1000\\t2000\\t1\\t1000\\t42\\t1\\t1\\n' \\
+        > ${prefix}/${prefix}_AllStitched.table.txt
     touch ${prefix}/${prefix}_SuperStitched.table.txt
     touch ${prefix}/${prefix}_Plot_points.png
-    touch ${prefix}/${prefix}_SuperStitched.table_REGION_TO_GENE.txt
+    # one super-enhancer row: CRC_ANALYSIS leaves out samples whose table has none
+    printf 'REGION_ID\\tCHROM\\tSTART\\tSTOP\\tNUM_LOCI\\tCONSTITUENT_SIZE\\tOVERLAP_GENES\\tPROXIMAL_GENES\\tCLOSEST_GENE\\tstitchedPeakRank\\tisSuper\\n1_stub_lociStitched\\tchr1\\t1000\\t2000\\t1\\t1000\\t\\t\\t\\t1\\t1\\n' \\
+        > ${prefix}/${prefix}_SuperStitched.table_REGION_TO_GENE.txt
     touch ${prefix}/${prefix}_SuperStitched.table_GENE_TO_REGION.txt
     touch ${prefix}/${prefix}_SuperStitched.table.table_withGENES.txt
     touch ${prefix}/${prefix}_AllStitched.table_REGION_TO_GENE.txt
@@ -77,7 +81,7 @@ process ROSE2 {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        rose2: 1.0
+        rose2: 2.0.1
     END_VERSIONS
     """
 }

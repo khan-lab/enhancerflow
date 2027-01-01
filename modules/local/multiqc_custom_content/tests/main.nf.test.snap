@@ -1,0 +1,62 @@
+{
+    "two samples - every section": {
+        "content": [
+            [
+                [
+                    "enhancerflow_correlation_mqc.json:md5,f93243f84ccbce48cce38f3b0033a6b3",
+                    "enhancerflow_crc_summary_mqc.json:md5,b1a3778647573004b93881ed135c514e",
+                    "enhancerflow_crc_tfs_mqc.json:md5,6e174e346e154c85ad3c394cf1a50c5a",
+                    "enhancerflow_general_stats_mqc.json:md5,6084331395c9e60e35055b848bbd52dc",
+                    "enhancerflow_great_mqc.json:md5,57606d485a76cd6cde4a12e21dfb3678",
+                    "enhancerflow_homer_mqc.json:md5,1de504d704e9ac5b650f1c40946d6091",
+                    "enhancerflow_overlap_mqc.json:md5,7376773261ce2582499794ba8575dc7f",
+                    "enhancerflow_se_genes_mqc.json:md5,544d5e99da34e4218ebdd32363513960",
+                    "enhancerflow_se_length_mqc.json:md5,cd4e57ee0e3a71aa760bc54ef40fc231",
+                    "enhancerflow_se_profile_mqc.json:md5,d48e9f3f0277276ad2813bdb280281a1",
+                    "enhancerflow_se_ranking_mqc.json:md5,eaa6123ff4e263cfe508ab1aceb6df05",
+                    "enhancerflow_sea_mqc.json:md5,0dc2044d16e4b06d3b49788efbdc6380"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-24T05:41:03.871812",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
+    "three samples - missing stages and invalid input": {
+        "content": [
+            [
+                "enhancerflow_general_stats_mqc.json:md5,3e8e49ad76f822ac8fdaeb54a5268d59"
+            ]
+        ],
+        "timestamp": "2026-12-24T05:40:48.499699",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    },
+    "two samples - stub": {
+        "content": [
+            {
+                "0": [
+                    "enhancerflow_stub_mqc.json:md5,cf39e880be516b115d7446709e74bb72"
+                ],
+                "1": [
+                    "versions.yml:md5,ac8f57a14b950d2b4d610ede13adf93f"
+                ],
+                "mqc_files": [
+                    "enhancerflow_stub_mqc.json:md5,cf39e880be516b115d7446709e74bb72"
+                ],
+                "versions": [
+                    "versions.yml:md5,ac8f57a14b950d2b4d610ede13adf93f"
+                ]
+            }
+        ],
+        "timestamp": "2026-11-23T02:20:57.750056",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.6"
+        }
+    }
+}

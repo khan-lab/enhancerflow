@@ -6,18 +6,23 @@ keywords:
   - heatmap
   - bigwig
 components:
-  - deeptools_bamcoverage
-  - deeptools_computematrix
-  - deeptools_plotprofile
-  - deeptools_plotheatmap
+  - deeptools/bamcoverage
+  - deeptools/computematrix
+  - deeptools/plotprofile
+  - deeptools/plotheatmap
+  - deeptools/plotfingerprint
 input:
   - ch_bams:
       type: channel
       description: Channel containing BAM files with indices
       pattern: "[ meta, bam, bai ]"
-  - ch_super_enhancers:
+  - ch_ses:
       type: channel
       description: Channel containing super-enhancer BED files
+      pattern: "[ meta, bed ]"
+  - ch_tes:
+      type: channel
+      description: Channel containing typical-enhancer BED files
       pattern: "[ meta, bed ]"
 output:
   - bigwigs:
@@ -31,11 +36,23 @@ output:
   - profiles:
       type: file
       description: Profile plot PDFs
-      pattern: "*_profile.pdf"
+      pattern: "*.plotProfile.pdf"
   - heatmaps:
       type: file
       description: Heatmap PDFs
-      pattern: "*_heatmap.pdf"
+      pattern: "*.plotHeatmap.pdf"
+  - profile_tables:
+      type: file
+      description: Profile values per region set (SEs, TEs), for the MultiQC report
+      pattern: "*.plotProfile.tab"
+  - fingerprint_counts:
+      type: file
+      description: plotFingerprint read counts per bin (shown in the MultiQC report)
+      pattern: "*.plotFingerprint.raw.txt"
+  - fingerprint_metrics:
+      type: file
+      description: plotFingerprint quality metrics (synthetic JS distance goes to General Statistics)
+      pattern: "*.plotFingerprint.qcmetrics.txt"
   - versions:
       type: file
       description: File containing software versions

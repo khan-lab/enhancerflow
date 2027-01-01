@@ -1,0 +1,146 @@
+nextflow_process {
+
+    name "Test Process MULTIQC_CUSTOM_CONTENT"
+    script "../main.nf"
+    process "MULTIQC_CUSTOM_CONTENT"
+    tag "modules"
+    tag "modules_local"
+    tag "multiqc_custom_content"
+
+    // tests/testdata: small cuts of a real run (HCT116 H3K27ac and HepG2 MED1, hg38). The HepG2 CRC
+    // folder is the full run 12 output: 992 qualifying cliques, of which CRC exports 100
+    test("two samples - every section") {
+        when {
+            process {
+                """
+                def d = "${moduleDir}/tests/testdata"
+                def entries = [
+                    ['HCT116_H3K27ac', 'crc',                  'HCT116_H3K27ac/crc/HCT116_H3K27ac'],
+                    ['HCT116_H3K27ac', 'fingerprint',          'HCT116_H3K27ac/HCT116_H3K27ac.plotFingerprint.qcmetrics.txt'],
+                    ['HCT116_H3K27ac', 'flagstat',             'HCT116_H3K27ac/HCT116_H3K27ac.flagstat'],
+                    ['HCT116_H3K27ac', 'frip',                 'HCT116_H3K27ac/HCT116_H3K27ac.frip.txt'],
+                    ['HCT116_H3K27ac', 'great',                'HCT116_H3K27ac/HCT116_H3K27ac_great_enrichment.tsv'],
+                    ['HCT116_H3K27ac', 'homer',                'HCT116_H3K27ac/homer/HCT116_H3K27ac'],
+                    ['HCT116_H3K27ac', 'profile',              'HCT116_H3K27ac/HCT116_H3K27ac.plotProfile.tab'],
+                    ['HCT116_H3K27ac', 'rose2_gene_to_region', 'HCT116_H3K27ac/HCT116_H3K27ac_SuperStitched.table_GENE_TO_REGION.txt'],
+                    ['HCT116_H3K27ac', 'rose2_region_to_gene', 'HCT116_H3K27ac/HCT116_H3K27ac_SuperStitched.table_REGION_TO_GENE.txt'],
+                    ['HCT116_H3K27ac', 'rose2_table',          'HCT116_H3K27ac/HCT116_H3K27ac_AllStitched.table.txt'],
+                    ['HCT116_H3K27ac', 'rose2_with_genes',     'HCT116_H3K27ac/HCT116_H3K27ac_SuperStitched.table.table_withGENES.txt'],
+                    ['HCT116_H3K27ac', 'se_bed',               'HCT116_H3K27ac/HCT116_H3K27ac_SEs.bed'],
+                    ['HCT116_H3K27ac', 'sea',                  'HCT116_H3K27ac/HCT116_H3K27ac_sea/sea.tsv'],
+                    ['HepG2_MED1',     'crc',                  'HepG2_MED1/crc/HepG2_MED1'],
+                    ['HepG2_MED1',     'fingerprint',          'HepG2_MED1/HepG2_MED1.plotFingerprint.qcmetrics.txt'],
+                    ['HepG2_MED1',     'flagstat',             'HepG2_MED1/HepG2_MED1.flagstat'],
+                    ['HepG2_MED1',     'frip',                 'HepG2_MED1/HepG2_MED1.frip.txt'],
+                    ['HepG2_MED1',     'great',                'HepG2_MED1/HepG2_MED1_great_enrichment.tsv'],
+                    ['HepG2_MED1',     'homer',                'HepG2_MED1/homer/HepG2_MED1'],
+                    ['HepG2_MED1',     'profile',              'HepG2_MED1/HepG2_MED1.plotProfile.tab'],
+                    ['HepG2_MED1',     'rose2_gene_to_region', 'HepG2_MED1/HepG2_MED1_SuperStitched.table_GENE_TO_REGION.txt'],
+                    ['HepG2_MED1',     'rose2_region_to_gene', 'HepG2_MED1/HepG2_MED1_SuperStitched.table_REGION_TO_GENE.txt'],
+                    ['HepG2_MED1',     'rose2_table',          'HepG2_MED1/HepG2_MED1_AllStitched.table.txt'],
+                    ['HepG2_MED1',     'rose2_with_genes',     'HepG2_MED1/HepG2_MED1_SuperStitched.table.table_withGENES.txt'],
+                    ['HepG2_MED1',     'se_bed',               'HepG2_MED1/HepG2_MED1_SEs.bed'],
+                    ['HepG2_MED1',     'sea',                  'HepG2_MED1/HepG2_MED1_sea/sea.tsv'],
+                    ['all',            'correlation',          'multi_sample.plotCorrelation.mat.tab'],
+                    ['all',            'intervene',            'intervene/all_samples'],
+                ]
+                input[0] = file(d + '/samples.jsonl', checkIfExists: true)
+                input[1] = groovy.json.JsonOutput.toJson(entries.collect { e -> [e[0], e[1]] })
+                input[2] = entries.collect { e -> file(d + '/' + e[2], checkIfExists: true) }
+                """
+            }
+        }
+
+        then {
+            def out = process.out.mqc_files[0].collectEntries { f -> [file(f).name, path(f).json] }
+            def stats = out['enhancerflow_general_stats_mqc.json'].data
+            def crc = out['enhancerflow_crc_summary_mqc.json']
+            def tfs = out['enhancerflow_crc_tfs_mqc.json']
+            assertAll(
+                { assert process.success },
+                // QC verdicts and values (HCT116: CRC density 573 / 600 links = 95.5% > 90%)
+                { assert stats.HCT116_H3K27ac.qc == 'warn: dense CRC' },
+                { assert stats.HepG2_MED1.qc == 'pass' },
+                { assert Math.abs(stats.HCT116_H3K27ac.frip_pct - 38.486) < 0.001 },
+                { assert Math.abs(stats.HepG2_MED1.frip_pct - 9.676) < 0.001 },
+                { assert stats.HCT116_H3K27ac.n_se == 18 && stats.HepG2_MED1.n_se == 23 },
+                // CRC: fractions over all qualifying cliques (HepG2 RREB1 891 / 992), exported cliques counted apart
+                { assert crc.data.HepG2_MED1.cliques == 100 && crc.data.HCT116_H3K27ac.cliques == 12 },
+                { assert crc.data.HepG2_MED1.core.startsWith('RREB1 (0.90) \u00b7 SOX12 (0.82)') },
+                { assert crc.data.HCT116_H3K27ac.core.split(' \u00b7 ').size() == 9 },
+                { assert crc.headers.cliques.title == 'Cliques exported' },
+                { assert tfs.pconfig.zlab == 'Fraction of all qualifying cliques' },
+                { assert tfs.data[tfs.ycats.indexOf('RREB1')][tfs.xcats.indexOf('HepG2_MED1')] == 0.9 },
+                { assert !(crc.toString() + tfs.toString()).toLowerCase().contains('top clique') },
+                // links only to outputs that were given; wording
+                { assert out['enhancerflow_overlap_mqc.json'].description.contains('../comparison/individual_samples/') },
+                { assert out['enhancerflow_se_genes_mqc.json'].headers.genes.title == 'First 10 distinct genes by SE rank' },
+                { assert !out['enhancerflow_sea_mqc.json'].description.contains('#22') },
+                { assert process.out.mqc_files[0].collect { f -> file(f).name }.sort() == [
+                    'enhancerflow_correlation_mqc.json', 'enhancerflow_crc_summary_mqc.json',
+                    'enhancerflow_crc_tfs_mqc.json', 'enhancerflow_general_stats_mqc.json',
+                    'enhancerflow_great_mqc.json', 'enhancerflow_homer_mqc.json',
+                    'enhancerflow_overlap_mqc.json', 'enhancerflow_se_genes_mqc.json',
+                    'enhancerflow_se_length_mqc.json', 'enhancerflow_se_profile_mqc.json',
+                    'enhancerflow_se_ranking_mqc.json', 'enhancerflow_sea_mqc.json'
+                ] },
+                { assert path(process.out.versions[0]).text.contains('python:') },
+                { assert snapshot(process.out.mqc_files).match() }
+            )
+        }
+    }
+
+    // a sample with no reads, one with FRiP just under 1% (0.999%), one whose ROSE2 table has no
+    // regions; no other stage ran, so only General Statistics is written
+    test("three samples - missing stages and invalid input") {
+        when {
+            process {
+                """
+                def d = "${moduleDir}/tests/testdata/edge"
+                def entries = [
+                    ['low_frip',   'frip',        'low_frip.frip.txt'],
+                    ['no_ses',     'rose2_table', 'no_ses_AllStitched.table.txt'],
+                    ['zero_reads', 'flagstat',    'zero_reads.flagstat'],
+                ]
+                input[0] = file(d + '/samples.jsonl', checkIfExists: true)
+                input[1] = groovy.json.JsonOutput.toJson(entries.collect { e -> [e[0], e[1]] })
+                input[2] = entries.collect { e -> file(d + '/' + e[2], checkIfExists: true) }
+                """
+            }
+        }
+
+        then {
+            def files = process.out.mqc_files[0] instanceof List ? process.out.mqc_files[0] : [process.out.mqc_files[0]]
+            def out = files.collectEntries { f -> [file(f).name, path(f).json] }
+            def stats = out['enhancerflow_general_stats_mqc.json'].data
+            assertAll(
+                { assert process.success },
+                { assert out.keySet() == ['enhancerflow_general_stats_mqc.json'] as Set },
+                { assert stats.low_frip.qc == 'fail: low FRiP' },
+                { assert stats.no_ses.qc == 'fail: no SEs' },
+                { assert stats.zero_reads.qc == 'fail: no reads' },
+                { assert snapshot(process.out.mqc_files).match() }
+            )
+        }
+    }
+
+    test("two samples - stub") {
+        options "-stub"
+        when {
+            process {
+                """
+                input[0] = file("${moduleDir}/tests/testdata/samples.jsonl", checkIfExists: true)
+                input[1] = '[["HCT116_H3K27ac", "flagstat"]]'
+                input[2] = [file("${moduleDir}/tests/testdata/HCT116_H3K27ac/HCT116_H3K27ac.flagstat", checkIfExists: true)]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+}

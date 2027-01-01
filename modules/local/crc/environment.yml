@@ -1,0 +1,13 @@
+name: crc
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.8
+  - numpy=1.23
+  - networkx=2.3
+  - decorator=4.4.2
+  - bioconda::meme=5.5.9
+  - pip
+  - pip:
+      - git+https://github.com/linlabcode/CRC.git@713d5090f4c1d1e0d0b407b28069f81142c5900a

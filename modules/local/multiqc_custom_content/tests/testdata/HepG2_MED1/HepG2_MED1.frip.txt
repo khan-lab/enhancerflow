@@ -1,0 +1,2 @@
+sample	reads	reads_in_peaks	peaks
+HepG2_MED1	31604449	3057978	42852

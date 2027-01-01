@@ -8,6 +8,7 @@ include { DEEPTOOLS_BAMCOVERAGE   } from '../../../modules/nf-core/deeptools/bam
 include { DEEPTOOLS_COMPUTEMATRIX } from '../../../modules/nf-core/deeptools/computematrix/main'
 include { DEEPTOOLS_PLOTPROFILE   } from '../../../modules/nf-core/deeptools/plotprofile/main'
 include { DEEPTOOLS_PLOTHEATMAP   } from '../../../modules/nf-core/deeptools/plotheatmap/main'
+include { DEEPTOOLS_PLOTFINGERPRINT } from '../../../modules/nf-core/deeptools/plotfingerprint/main'
 
 workflow VISUALIZATION {
 
@@ -18,6 +19,14 @@ workflow VISUALIZATION {
 
     main:
     ch_versions = Channel.empty()
+
+    //
+    // QC: how enriched are the reads? (fingerprint of each ChIP BAM)
+    //
+    DEEPTOOLS_PLOTFINGERPRINT (
+        ch_bams
+    )
+    ch_versions = ch_versions.mix(DEEPTOOLS_PLOTFINGERPRINT.out.versions.first())
 
     //
     // Convert BAMs to bigWig signal tracks
@@ -70,6 +79,9 @@ workflow VISUALIZATION {
     bigwigs      = ch_bigwigs                                   // channel: [ meta, bigwig ]
     matrices     = DEEPTOOLS_COMPUTEMATRIX.out.matrix           // channel: [ meta, mat.gz ]
     profiles     = DEEPTOOLS_PLOTPROFILE.out.pdf                // channel: [ meta, pdf ]
+    profile_tables = DEEPTOOLS_PLOTPROFILE.out.table            // channel: [ meta, tab ]
     heatmaps     = DEEPTOOLS_PLOTHEATMAP.out.pdf                // channel: [ meta, pdf ]
+    fingerprint_counts  = DEEPTOOLS_PLOTFINGERPRINT.out.matrix  // channel: [ meta, raw.txt ]
+    fingerprint_metrics = DEEPTOOLS_PLOTFINGERPRINT.out.metrics // channel: [ meta, qcmetrics.txt ]
     versions     = ch_versions                                  // channel: [ path ]
 }

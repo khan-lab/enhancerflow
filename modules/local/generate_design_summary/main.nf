@@ -15,7 +15,7 @@ process GENERATE_DESIGN_SUMMARY {
     path "versions.yml"                 , emit: versions
 
     script:
-    def prefix = meta.id
+    prefix = task.ext.prefix ?: "${meta.id}"
     def case_samples = case_sample_ids.join(',')
     def control_samples = control_sample_ids.join(',')
     """
@@ -29,7 +29,7 @@ process GENERATE_DESIGN_SUMMARY {
     """
 
     stub:
-    def prefix = meta.id
+    prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}_design_summary.tsv
     echo '"${task.process}":' > versions.yml
