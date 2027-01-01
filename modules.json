@@ -33,7 +33,8 @@
                     "deeptools/multibigwigsummary": {
                         "branch": "master",
                         "git_sha": "e753770db613ce014b3c4bc94f6cba443427b726",
-                        "installed_by": ["modules"]
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/deeptools/multibigwigsummary/deeptools-multibigwigsummary.diff"
                     },
                     "deeptools/plotcorrelation": {
                         "branch": "master",
@@ -60,10 +61,16 @@
                         "git_sha": "5bdb098216aaf5df9c3b6343e6204cd932503c16",
                         "installed_by": ["modules"]
                     },
+                    "find/concatenate": {
+                        "branch": "master",
+                        "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
+                        "installed_by": ["modules"]
+                    },
                     "homer/annotatepeaks": {
                         "branch": "master",
                         "git_sha": "e753770db613ce014b3c4bc94f6cba443427b726",
-                        "installed_by": ["modules"]
+                        "installed_by": ["modules"],
+                        "patch": "modules/nf-core/homer/annotatepeaks/homer-annotatepeaks.diff"
                     },
                     "multiqc": {
                         "branch": "master",

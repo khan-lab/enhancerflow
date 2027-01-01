@@ -15,6 +15,7 @@ components:
   - deeptools_computematrix
   - deeptools_plotprofile
   - deeptools_plotheatmap
+  - find_concatenate
   - bedtools_sort
   - bedtools_merge
 input:

@@ -178,7 +178,7 @@
                     "type": "number",
                     "default": 0.5,
                     "description": "Minimum reciprocal overlap fraction for intervene",
-                    "help_text": "Fraction of each super-enhancer that must overlap for intervene analysis (0.0-1.0)",
+                    "help_text": "Fraction of each of two super-enhancers that must overlap (0.0-1.0) for the pairwise Jaccard heatmap. 0 counts any overlap of at least 1 bp. The Venn and UpSet plots always count any overlap.",
                     "minimum": 0.0,
                     "maximum": 1.0
                 }

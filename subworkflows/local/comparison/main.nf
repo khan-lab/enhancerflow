@@ -7,9 +7,13 @@
 include { INTERVENE as INTERVENE_INDIVIDUAL   } from '../../../modules/local/intervene/main'
 include { INTERVENE as INTERVENE_CONDITIONS   } from '../../../modules/local/intervene/main'
 include { DEEPTOOLS_PLOTCORRELATION           } from '../../../modules/nf-core/deeptools/plotcorrelation/main'
+include { DEEPTOOLS_MULTIBIGWIGSUMMARY        } from '../../../modules/nf-core/deeptools/multibigwigsummary/main'
 include { DEEPTOOLS_COMPUTEMATRIX             } from '../../../modules/nf-core/deeptools/computematrix/main'
 include { DEEPTOOLS_PLOTPROFILE               } from '../../../modules/nf-core/deeptools/plotprofile/main'
 include { DEEPTOOLS_PLOTHEATMAP               } from '../../../modules/nf-core/deeptools/plotheatmap/main'
+include { FIND_CONCATENATE as CAT_BY_CONDITION} from '../../../modules/nf-core/find/concatenate/main'
+include { FIND_CONCATENATE as CAT_ALL_SES     } from '../../../modules/nf-core/find/concatenate/main'
+include { FIND_CONCATENATE as CAT_ALL_TES     } from '../../../modules/nf-core/find/concatenate/main'
 include { BEDTOOLS_SORT as SORT_BY_CONDITION  } from '../../../modules/nf-core/bedtools/sort/main'
 include { BEDTOOLS_MERGE as MERGE_BY_CONDITION} from '../../../modules/nf-core/bedtools/merge/main'
 include { BEDTOOLS_SORT as SORT_ALL_SES       } from '../../../modules/nf-core/bedtools/sort/main'
@@ -30,10 +34,11 @@ workflow COMPARISON {
 
     //
     // Individual sample comparison with intervene (SEs only, need ≥2 samples)
+    // Lists are sorted by sample ID so that file order, plots and -resume do not depend on task completion order
     //
     ch_individual_ses = ch_super_enhancers
-        .map { meta, bed -> bed }
-        .collect()
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .map { items -> items.collect { item -> item[1] } }
         .filter { beds -> beds.size() >= 2 }
         .map { beds -> [[id: 'all_samples'], beds] }
 
@@ -48,7 +53,7 @@ workflow COMPARISON {
     // Gate: only proceed when there are ≥2 SE samples to compare
     //
     ch_se_by_condition = ch_super_enhancers
-        .toList()
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
         .flatMap { items -> items.size() >= 2 ? items : [] }
         .map { meta, bed ->
             def condition = meta.condition ?: 'no_condition'
@@ -60,9 +65,14 @@ workflow COMPARISON {
             [meta, beds]
         }
 
+    // Concatenate each condition's BEDs into one file (bedtools sort reads a single file)
+    CAT_BY_CONDITION(
+        ch_se_by_condition
+    )
+
     // Sort concatenated BEDs
     SORT_BY_CONDITION(
-        ch_se_by_condition,
+        CAT_BY_CONDITION.out.file_out,
         []  // no genome file needed
     )
 
@@ -79,8 +89,8 @@ workflow COMPARISON {
     // Condition-level comparison with intervene (need ≥2 conditions)
     //
     ch_merged_conditions = MERGE_BY_CONDITION.out.bed
-        .map { meta, bed -> bed }
-        .collect()
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .map { items -> items.collect { item -> item[1] } }
         .filter { beds -> beds.size() >= 2 }
         .map { beds -> [[id: 'condition_comparison'], beds] }
 
@@ -94,8 +104,8 @@ workflow COMPARISON {
     // Collect all bigWigs for multi-sample analysis (need ≥2)
     //
     ch_all_bigwigs = ch_bigwigs
-        .map { meta, bigwig -> bigwig }
-        .collect()
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .map { items -> items.collect { item -> item[1] } }
         .filter { bigwigs -> bigwigs.size() >= 2 }
         .map { bigwigs -> [[id: 'multi_sample'], bigwigs] }
 
@@ -103,13 +113,16 @@ workflow COMPARISON {
     // Create merged union BED for SEs (need ≥2 for meaningful union)
     //
     ch_all_ses = ch_super_enhancers
-        .map { meta, bed -> bed }
-        .collect()
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .map { items -> items.collect { item -> item[1] } }
         .filter { beds -> beds.size() >= 2 }
         .map { beds -> [[id: 'all_ses_union'], beds] }
 
+    CAT_ALL_SES(
+        ch_all_ses
+    )
     SORT_ALL_SES(
-        ch_all_ses,
+        CAT_ALL_SES.out.file_out,
         []
     )
     ch_for_merge_ses = SORT_ALL_SES.out.sorted
@@ -123,13 +136,16 @@ workflow COMPARISON {
     // Create merged union BED for TEs (need ≥2 for meaningful union)
     //
     ch_all_tes = ch_typical_enhancers
-        .map { meta, bed -> bed }
-        .collect()
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .map { items -> items.collect { item -> item[1] } }
         .filter { beds -> beds.size() >= 2 }
         .map { beds -> [[id: 'all_tes_union'], beds] }
 
+    CAT_ALL_TES(
+        ch_all_tes
+    )
     SORT_ALL_TES(
-        ch_all_tes,
+        CAT_ALL_TES.out.file_out,
         []
     )
     ch_for_merge_tes = SORT_ALL_TES.out.sorted
@@ -159,10 +175,24 @@ workflow COMPARISON {
     ch_versions = ch_versions.mix(DEEPTOOLS_COMPUTEMATRIX.out.versions.first())
 
     //
-    // deepTools: Correlation from computed matrix
+    // deepTools: Signal summary at the union SE regions
+    // (plotCorrelation reads multiBigwigSummary's .npz, not computeMatrix's .mat.gz)
+    //
+    ch_for_summary = ch_all_bigwigs
+        .combine(ch_merged_se_bed)
+
+    DEEPTOOLS_MULTIBIGWIGSUMMARY(
+        ch_for_summary.map { meta, bigwigs, _se_bed -> [meta, bigwigs, []] },
+        [[:], []],  // no blacklist
+        ch_for_summary.map { _meta, _bigwigs, se_bed -> se_bed }
+    )
+    ch_versions = ch_versions.mix(DEEPTOOLS_MULTIBIGWIGSUMMARY.out.versions.first())
+
+    //
+    // deepTools: Correlation of signal at the union SE regions
     //
     DEEPTOOLS_PLOTCORRELATION(
-        DEEPTOOLS_COMPUTEMATRIX.out.matrix,
+        DEEPTOOLS_MULTIBIGWIGSUMMARY.out.matrix,
         'pearson',  // correlation method
         'heatmap'   // plot type
     )

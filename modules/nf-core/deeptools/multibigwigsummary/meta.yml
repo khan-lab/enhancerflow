@@ -46,6 +46,15 @@ input:
           - edam: "http://edamontology.org/data_3002"
           - edam: "http://edamontology.org/format_3003"
         optional: true
+  - regions:
+      type: file
+      description: |
+        Optional BED file of regions. When given, the scores are computed for these
+        regions (BED-file mode) instead of genome-wide bins
+      pattern: "*.bed"
+      ontologies:
+        - edam: "http://edamontology.org/format_3003"
+      optional: true
 
 output:
   matrix:

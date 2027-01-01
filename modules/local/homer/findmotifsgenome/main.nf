@@ -28,6 +28,12 @@ process HOMER_FINDMOTIFSGENOME {
     def genome_ref = fasta ? "${fasta}" : "${genome}"
 
     """
+    homer_version=\$(awk '\$1 == "homer" { sub(/^v/, "", \$2); print \$2 }' \$(dirname \$(readlink -f \$(which findMotifsGenome.pl)))/../config.txt)
+    if [ -z "\${homer_version}" ]; then
+        echo "ERROR: no HOMER version found in the config.txt of the HOMER installation" >&2
+        exit 1
+    fi
+
     findMotifsGenome.pl \\
         ${peak_file} \\
         ${genome_ref} \\
@@ -37,7 +43,7 @@ process HOMER_FINDMOTIFSGENOME {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        homer: \$(echo \$(homer --version 2>&1) | sed 's/^.*v//; s/ .*\$//')
+        homer: \${homer_version}
     END_VERSIONS
     """
 
@@ -50,7 +56,7 @@ process HOMER_FINDMOTIFSGENOME {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        homer: 4.11
+        homer: 4.11.1
     END_VERSIONS
     """
 }

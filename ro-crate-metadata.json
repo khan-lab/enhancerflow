@@ -163,7 +163,7 @@
             "url": {
                 "@id": "https://www.nextflow.io/"
             },
-            "version": "!>=25.04.0"
+            "version": "!>=25.10.0"
         },
         {
             "@id": "#2ebc4196-88fd-4f26-ad06-74a0a4dd230c",

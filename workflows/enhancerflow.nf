@@ -139,15 +139,15 @@ workflow ENHANCERFLOW {
     //
     // Requires BAM files with condition metadata
     if (!params.skip_comparison && !params.skip_visualization) {
-        // Filter for samples with condition metadata
+        // Filter for samples with condition metadata (nf-schema gives [] for a blank or missing condition)
         ch_se_with_conditions = SUPERENHANCER_CALLING.out.ses
-            .filter { meta, bed -> meta.condition != null }
+            .filter { meta, _bed -> meta.condition }
 
         ch_te_with_conditions = SUPERENHANCER_CALLING.out.tes
-            .filter { meta, bed -> meta.condition != null }
+            .filter { meta, _bed -> meta.condition }
 
         ch_bw_with_conditions = VISUALIZATION.out.bigwigs
-            .filter { meta, bigwig -> meta.condition != null }
+            .filter { meta, _bigwig -> meta.condition }
 
         // Count samples with conditions for logging
         ch_se_with_conditions
@@ -156,7 +156,7 @@ workflow ENHANCERFLOW {
                 if (count > 1) {
                     log.info "Running cross-condition comparison analysis on ${count} samples with condition metadata..."
                 } else {
-                    log.info "No samples with condition metadata found. Skipping comparison analysis."
+                    log.info "Fewer than two samples with condition metadata (${count}). Skipping comparison analysis."
                 }
             }
 
